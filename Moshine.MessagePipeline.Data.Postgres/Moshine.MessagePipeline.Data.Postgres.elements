@@ -8,7 +8,7 @@
     <AssemblyName>Moshine.MessagePipeline.Data.Postgres</AssemblyName>
     <ApplicationIcon>Properties\App.ico</ApplicationIcon>
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
-    <TargetFramework>.NET8.0</TargetFramework>
+    <TargetFramework>.NET10.0</TargetFramework>
     <Mode>Echoes</Mode>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -31,7 +31,7 @@
     <NuGetReference Include="Dapper:[2.1.44]">
       <Private>True</Private>
     </NuGetReference>
-    <NuGetReference Include="Npgsql:[10.0.1]">
+    <NuGetReference Include="Npgsql:[10.0.4]">
       <Private>True</Private>
     </NuGetReference>
     <ProjectReference Include="..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements">
@@ -40,7 +40,7 @@
       <ProjectFile>..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements</ProjectFile>
       <Private>True</Private>
     </ProjectReference>
-    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.8]">
+    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.11]">
       <Private>True</Private>
     </NuGetReference>
   </ItemGroup>
