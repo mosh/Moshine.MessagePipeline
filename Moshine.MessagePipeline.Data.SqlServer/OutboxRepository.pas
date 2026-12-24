@@ -20,6 +20,17 @@ type
       Builder := builderImpl;
     end;
 
+    method EnsureExistsAsync(cancellationToken:CancellationToken := default):Task;
+    begin
+      using connection := await Builder.BuildAsync(cancellationToken) do
+      begin
+        var command := new CommandDefinition("SELECT CASE WHEN OBJECT_ID(N'Outbox', N'U') IS NULL THEN 0 ELSE 1 END",
+          nil, nil, nil, nil, CommandFlags.Buffered, cancellationToken);
+        if not (await connection.ExecuteScalarAsync<Boolean>(command)) then
+          raise new OutboxTableNotFoundException('Outbox table not found or not visible. Check the database, schema and permissions, or create the Outbox table.');
+      end;
+    end;
+
     method SetDispatchedAsync(id:System.Guid; cancellationToken:CancellationToken := default):Task;
     begin
       using connection := await Builder.BuildAsync(cancellationToken) do

@@ -7,7 +7,7 @@ uses
 
 type
 
-  DeduplicatingManager = public class(IManager)
+  DeduplicatingManager = public class(IManager, IPipelineInitializer)
   private
     _logger:ILogger;
     _outboxRepository:IOutboxRepository;
@@ -17,6 +17,11 @@ type
     begin
       _logger := loggerImpl;
       _outboxRepository := outboxRepository;
+    end;
+
+    method InitializeAsync(cancellationToken:CancellationToken := default):Task;
+    begin
+      exit _outboxRepository.EnsureExistsAsync(cancellationToken);
     end;
 
     method HasActionExecutedAsync(id:Guid; cancellationToken:CancellationToken := default):Task<Boolean>;

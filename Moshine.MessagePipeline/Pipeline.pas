@@ -61,6 +61,9 @@ type
     begin
       Logger.LogInformation('Initializing Pipeline');
 
+      if _parcelProcessor is IPipelineInitializer then
+        await (_parcelProcessor as IPipelineInitializer).InitializeAsync(token);
+
       await _client.InitializeAsync;
 
       SetupPipeline;

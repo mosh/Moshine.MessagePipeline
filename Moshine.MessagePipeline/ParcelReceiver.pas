@@ -18,6 +18,10 @@ type
     method ReceiveAsync(parcel:MessageParcel; cancellationToken:CancellationToken := default):Task;
     begin
 
+      // Lambda receivers bypass Pipeline.StartAsync.
+      if parcelProcessor is IPipelineInitializer then
+        await (parcelProcessor as IPipelineInitializer).InitializeAsync(cancellationToken);
+
       try
         await parcelProcessor.ProcessMessageAsync(parcel, cancellationToken);
         await parcelProcessor.FinishProcessingAsync(parcel, cancellationToken);

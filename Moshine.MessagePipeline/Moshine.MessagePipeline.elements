@@ -76,6 +76,7 @@
     <Compile Include="MethodCallHelpers.pas" />
     <Compile Include="ActionInvokerHelpers.pas" />
     <Compile Include="PipelineClient.pas" />
+    <Compile Include="PipelineDispatchProxy.pas" />
     <Compile Include="ParcelProcessor.pas" />
     <Compile Include="Scope\NonTransactionalScope.pas" />
     <Compile Include="Scope\TransactionalScope.pas" />

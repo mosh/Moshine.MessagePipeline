@@ -25,6 +25,17 @@ type
       end;
     end;
 
+    method EnsureExistsAsync(cancellationToken:CancellationToken := default):Task;
+    begin
+      using connection := await Builder.BuildAsync(cancellationToken) do
+      begin
+        var command := new CommandDefinition("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE oid = pg_catalog.to_regclass('outbox') AND relkind IN ('r', 'p'))",
+          nil, nil, nil, nil, CommandFlags.Buffered, cancellationToken);
+        if not (await connection.ExecuteScalarAsync<Boolean>(command)) then
+          raise new OutboxTableNotFoundException('No outbox table is visible on the current search_path. Check the schema or run database/postgres/schema/outbox.sql in the intended schema.');
+      end;
+    end;
+
     method SetDispatchedAsync(id:System.Guid; cancellationToken:CancellationToken := default):Task;
     begin
       Logger.LogInformation('SetDispatchedAsync');

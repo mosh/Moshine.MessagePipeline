@@ -9,7 +9,7 @@ uses
 
 type
 
-  ParcelProcessor = public class(IParcelProcessor)
+  ParcelProcessor = public class(IParcelProcessor, IPipelineInitializer)
 
   private
     property Logger: ILogger;
@@ -20,6 +20,8 @@ type
     _actionInvokerHelpers:IActionInvokerHelpers;
     _scopeProvider:IScopeProvider;
     _manager:IManager;
+    _initializationLock:SemaphoreSlim := new SemaphoreSlim(1, 1);
+    _initialized:Boolean := false;
 
     method LoadAsync(someAction:SavedAction; cancellationToken:CancellationToken := default):Task;
     begin
@@ -51,6 +53,23 @@ type
       _scopeProvider := scopeProvider;
       Logger := loggerImpl;
       _manager := manager;
+    end;
+
+    method InitializeAsync(cancellationToken:CancellationToken := default):Task;
+    begin
+      if not (_manager is IPipelineInitializer) then
+        exit;
+
+      await _initializationLock.WaitAsync(cancellationToken);
+      try
+        if not _initialized then
+        begin
+          await (_manager as IPipelineInitializer).InitializeAsync(cancellationToken);
+          _initialized := true;
+        end;
+      finally
+        _initializationLock.Release;
+      end;
     end;
 
     method ProcessMessageAsync(parcel:MessageParcel; cancellationToken:CancellationToken := default):Task;
