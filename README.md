@@ -30,6 +30,32 @@ Use `NullCache` only when no caller waits for results.
 
 Developed in Oxygene for .Net using Azure ServiceBus or Amazon SQS. Support for hosting in AWS Lambdas.
 
+## Creating the PostgreSQL outbox
+
+With `psql` on your PATH, run either command from the repository root.
+Use a PostgreSQL URI or a libpq connection string. For passwords, prefer
+`~/.pgpass` or the interactive prompt to putting credentials on the command line.
+
+```sh
+./database/postgres/create-outbox.sh 'postgresql://postgres@localhost:5432/sailinglog'
+./database/postgres/create-outbox.sh 'host=localhost port=5432 dbname=sailinglog user=postgres'
+```
+
+For SailingLog, run this from the **SailingLog repository root** after
+creating the test schema and before starting the worker. The database is
+`sailinglog`. Restrict the creation search path to `test_isailed` so the
+table cannot fall back to `common` if the test schema is missing.
+
+```sh
+PGOPTIONS='-c search_path=test_isailed' \
+  ../Moshine.MessagePipeline/database/postgres/create-outbox.sh \
+  'host=10.88.111.7 port=5432 dbname=sailinglog user=postgres'
+```
+
+The script runs [outbox.sql](database/postgres/schema/outbox.sql) in the
+current schema and exits with a nonzero status on error. Running it again
+leaves an existing table unchanged.
+
 ## Checking the outbox at startup
 
 With `ParcelProcessor` and `DeduplicatingManager`, `Pipeline.StartAsync()`
