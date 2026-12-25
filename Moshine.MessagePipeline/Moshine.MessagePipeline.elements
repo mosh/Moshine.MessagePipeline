@@ -53,6 +53,7 @@
     <CreateNuGetPackage>True</CreateNuGetPackage>
   </PropertyGroup>
   <ItemGroup>
+    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:8.0.0" />
     <NuGetReference Include="System.Threading.Tasks.Dataflow:[8.0.0]" />
     <ProjectReference Include="..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements">
       <HintPath>..\Moshine.MessagePipeline.Core\bin\Debug\Moshine.MessagePipeline.Core.dll</HintPath>

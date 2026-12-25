@@ -1,50 +1,32 @@
 Moshine.MessagePipeline
 =======================
 
-Perform asynchronous actions
+## Response caching in 10.0.7
 
-Declare a service
+Replace registrations of `Moshine.MessagePipeline.Core.ICache` with
+`Microsoft.Extensions.Caching.Distributed.IDistributedCache` and rebuild both
+client and worker. Pass the provider to `Response` and `ParcelProcessor`.
+For a single process with Microsoft.Extensions.Caching.Memory, register
 
-<pre><code>
+```csharp
+services.AddDistributedMemoryCache();
+```
 
-SomeService = public class
-public
-	method SomeMethod;
-	begin
-	  Console.WriteLine('Somemethod')
-	end;
-end;
+Separate processes need a shared store. With an existing StackExchange.Redis
+connection registered as IConnectionMultiplexer, use
 
+```csharp
+services.AddSingleton<IDistributedCache, Moshine.MessagePipeline.Cache.Redis.RedisCache>();
+```
 
-end.
+The bundled Redis provider keeps the previous GUID keys and UTF-8 JSON string
+values. It supports absolute expiration only. Use the same provider on both
+ends because providers may use different Redis storage formats.
 
-</code></pre>
-
-Queue up the method invocation for later processing in a controlled manner using a Queue.
-
-<pre><code>
-
-      var bus := new AmazonSQSBus (..);
-      or
-      var bus := new ServiceBus(...);
-      
-      var cache:ICache := new InMemoryCache;
-      var pipe := new Pipeline(cache, bus);
-
-      pipe.TraceCallback := method(message:String) begin
-        Console.WriteLine('trace '+message);
-      end;
-
-      pipe.ErrorCallback := method(e:Exception) begin
-        Console.writeLine('Exception '+e.Message);
-      end;
-
-      pipe.Start;
-
-      var pipelineResponse:=pipe.Send<SomeService>(s -> s.SomeMethodWithObject);
-      var obj:Object:=pipelineResponse.WaitForResult(cache);
-
-</code></pre>
+`ParcelProcessor.ResponseLifetime` defaults to 30 seconds for all providers.
+Set it to `TimeSpan.FromHours(1)` to keep the old in-memory retention period.
+This setting is independent of `Response.MaximumWaitTimeInSeconds`.
+Use `NullCache` only when no caller waits for results.
 
 Developed in Oxygene for .Net using Azure ServiceBus or Amazon SQS. Support for hosting in AWS Lambdas.
 

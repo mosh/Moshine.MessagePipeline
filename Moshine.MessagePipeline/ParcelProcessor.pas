@@ -1,6 +1,8 @@
 ﻿namespace Moshine.MessagePipeline;
 
 uses
+  Microsoft.Extensions.Caching.Distributed,
+  System.Text.Json,
   Microsoft.Extensions.Logging,
   Moshine.MessagePipeline.Core,
   Moshine.MessagePipeline.Core.Models,
@@ -16,7 +18,7 @@ type
 
 
     _actionSerializer:PipelineSerializer<SavedAction>;
-    _cache:ICache;
+    _cache:IDistributedCache;
     _actionInvokerHelpers:IActionInvokerHelpers;
     _scopeProvider:IScopeProvider;
     _manager:IManager;
@@ -32,8 +34,10 @@ type
 
   public
 
+    property ResponseLifetime:TimeSpan := TimeSpan.FromSeconds(30);
+
     constructor(actionSerializer:PipelineSerializer<SavedAction>;actionInvokerHelpers:IActionInvokerHelpers;
-      cache:ICache; scopeProvider:IScopeProvider; manager:IManager; loggerImpl:ILogger);
+      cache:IDistributedCache; scopeProvider:IScopeProvider; manager:IManager; loggerImpl:ILogger);
     begin
       _actionSerializer := actionSerializer;
       _actionInvokerHelpers := actionInvokerHelpers;
@@ -106,7 +110,10 @@ type
 
           if assigned(returnValue) then
           begin
-            await _cache.AddAsync(savedAction.Id.ToString,returnValue);
+            var options := new DistributedCacheEntryOptions;
+            options.AbsoluteExpirationRelativeToNow := ResponseLifetime;
+            var data := JsonSerializer.SerializeToUtf8Bytes(returnValue);
+            await _cache.SetAsync(savedAction.Id.ToString, data, options, cancellationToken);
           end;
 
         end;

@@ -1,42 +1,17 @@
 ﻿namespace Moshine.MessagePipeline.Cache.InMemory;
 
 uses
+  Microsoft.Extensions.Caching.Distributed,
   Microsoft.Extensions.Caching.Memory,
-  Moshine.MessagePipeline.Core,
-  System.Text.Json;
+  Microsoft.Extensions.Options;
 
 type
-
-  InMemoryCache = public class(ICache)
-  private
-    _cache:IMemoryCache;
+  InMemoryCache = public class(MemoryDistributedCache)
   public
     constructor;
     begin
-        _cache := new MemoryCache(new MemoryCacheOptions ( ));
+      inherited constructor(Options.Create(new MemoryDistributedCacheOptions));
     end;
-
-    method AddAsync(key:String;value:Object):Task;
-    begin
-      _cache.Set(key,JsonSerializer.Serialize(value), DateTimeOffset.Now.AddHours(1));
-      exit Task.CompletedTask;
-    end;
-
-    method GetAsync<T>(key:String): Task<tuple of (Boolean, T)>;
-    begin
-      var value : Object;
-      if(_cache.TryGetValue(key, out value))then
-      begin
-        var foundValue := (true,JsonSerializer.Deserialize<T>(value.ToString));
-        exit Task.FromResult(foundValue);
-      end;
-
-      var missingValue := (false,default(T));
-
-      exit Task.FromResult(missingValue);
-    end;
-
-
   end;
 
 end.

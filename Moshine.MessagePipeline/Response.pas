@@ -1,6 +1,8 @@
 ﻿namespace Moshine.MessagePipeline;
 
 uses
+  Microsoft.Extensions.Caching.Distributed,
+  System.Text.Json,
   Microsoft.Extensions.Logging,
   Moshine.MessagePipeline.Core,
   System.Collections.Generic,
@@ -14,12 +16,12 @@ type
   Response = public class(IResponse)
   private
     property Logger: ILogger;
-    property Cache:ICache;
+    property Cache:IDistributedCache;
 
   public
     property MaximumWaitTimeInSeconds:Integer := 30;
 
-    constructor(cacheImpl:ICache; loggerImpl:ILogger);
+    constructor(cacheImpl:IDistributedCache; loggerImpl:ILogger);
     begin
       Cache := cacheImpl;
       Logger := loggerImpl;
@@ -36,9 +38,9 @@ type
         try
           loop begin
             token.ThrowIfCancellationRequested;
-            var cacheResult := await Cache.GetAsync<T>(key).WaitAsync(token);
-            if cacheResult.Item1 then
-              exit cacheResult.Item2;
+            var data := await Cache.GetAsync(key, token).WaitAsync(token);
+            if assigned(data) then
+              exit JsonSerializer.Deserialize<T>(System.Text.Encoding.UTF8.GetString(data));
 
             await Task.Delay(50, token);
           end;

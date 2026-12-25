@@ -52,6 +52,7 @@
     <CreateNuGetPackage>True</CreateNuGetPackage>
   </PropertyGroup>
   <ItemGroup>
+    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:8.0.0" />
     <Compile Include="IBus.pas" />
     <Compile Include="Properties\AssemblyInfo.pas" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -64,7 +65,6 @@
     <Compile Include="Properties\Settings.Designer.pas" />
     <Compile Include="IMessage.pas" />
     <None Include="Moshine.MessagePipeline.Core.Nuspec" />
-    <Compile Include="ICache.pas" />
     <Compile Include="IPipeline.pas" />
     <Compile Include="IResponse.pas" />
     <Compile Include="IServiceFactory.pas" />

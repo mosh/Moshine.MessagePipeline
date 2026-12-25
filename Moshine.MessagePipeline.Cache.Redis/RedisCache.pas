@@ -1,44 +1,81 @@
 ﻿namespace Moshine.MessagePipeline.Cache.Redis;
 
 uses
-  Moshine.MessagePipeline.Core,
-  StackExchange.Redis, System.Text.Json;
+  Microsoft.Extensions.Caching.Distributed,
+  System.Threading,
+  System.Threading.Tasks,
+  StackExchange.Redis;
 
 type
-  RedisCache = public class(ICache)
+  RedisCache = public class(IDistributedCache)
   private
-    property connectionMultiplexor:IConnectionMultiplexer;
+    _connection:IConnectionMultiplexer;
+
+    method Expiry(options:DistributedCacheEntryOptions):nullable TimeSpan;
+    begin
+      if assigned(options.SlidingExpiration) then
+        raise new NotSupportedException('Redis string entries support absolute expiration only');
+      var ttl:nullable TimeSpan := options.AbsoluteExpirationRelativeToNow;
+      if assigned(options.AbsoluteExpiration) then
+      begin
+        var remaining := options.AbsoluteExpiration - DateTimeOffset.UtcNow;
+        if remaining <= TimeSpan.Zero then
+          raise new ArgumentOutOfRangeException('options');
+        if not assigned(ttl) or (remaining < ttl) then
+          ttl := remaining;
+      end;
+      exit ttl;
+    end;
 
   public
     constructor(connectionMultiplexorImpl:IConnectionMultiplexer);
     begin
-      connectionMultiplexor := connectionMultiplexorImpl;
-
+      _connection := connectionMultiplexorImpl;
     end;
 
-    method AddAsync(key:String;value:Object):Task;
+    method Get(key:String):array of Byte;
     begin
-      using db := connectionMultiplexor.GetDatabase do
-      begin
-        await db.StringSetAsync(key, JsonSerializer.Serialize(value),new TimeSpan(0,0,30));
-      end;
+      var resultValue := _connection.GetDatabase.StringGet(key);
+      exit resultValue;
     end;
 
-    method GetAsync<T>(key:String):Task<tuple of (Boolean, T)>;
+    method GetAsync(key:String; token:CancellationToken := default):Task<array of Byte>;
     begin
-      using db := connectionMultiplexor.GetDatabase do
-      begin
-        var value := await db.StringGetAsync(key);
+      token.ThrowIfCancellationRequested;
+      var resultValue := await _connection.GetDatabase.StringGetAsync(key).WaitAsync(token);
+      exit resultValue;
+    end;
 
-        if(String.IsNullOrEmpty(value))then
-        begin
-          exit (false,default(T));
-        end;
+    method &Set(key:String; value:array of Byte; options:DistributedCacheEntryOptions);
+    begin
+      _connection.GetDatabase.StringSet(key, value, Expiry(options));
+    end;
 
-        exit (true,JsonSerializer.Deserialize<T>(value));
+    method SetAsync(key:String; value:array of Byte; options:DistributedCacheEntryOptions; token:CancellationToken := default):Task;
+    begin
+      token.ThrowIfCancellationRequested;
+      await _connection.GetDatabase.StringSetAsync(key, value, Expiry(options)).WaitAsync(token);
+    end;
 
-      end;
+    method Refresh(key:String);
+    begin
+    end;
 
+    method RefreshAsync(key:String; token:CancellationToken := default):Task;
+    begin
+      token.ThrowIfCancellationRequested;
+      exit Task.CompletedTask;
+    end;
+
+    method Remove(key:String);
+    begin
+      _connection.GetDatabase.KeyDelete(key);
+    end;
+
+    method RemoveAsync(key:String; token:CancellationToken := default):Task;
+    begin
+      token.ThrowIfCancellationRequested;
+      await _connection.GetDatabase.KeyDeleteAsync(key).WaitAsync(token);
     end;
 
   end;
