@@ -28,55 +28,29 @@ type
     method WaitForResultAsync<T>(id:Guid):Task<T>;
     begin
       Logger.LogInformation('Started WaitForResultAsync');
-
-      var source := new CancellationTokenSource;
-      var token := source.Token;
-
-      var pollingTask := Task.Run(() ->
-
-        begin
-
-          var cacheResult : tuple of (Boolean,T);
-          var obj:T := default(T);
-
-          repeat
-            token.ThrowIfCancellationRequested;
-            cacheResult := await Cache.GetAsync<T>(id.ToString);
-            if(cacheResult.Item1)then
-            begin
-              obj := cacheResult.Item2;
-            end;
-          until (cacheResult.Item1);
-
-          exit obj;
-
-        end,
-        token);
-
-      var cancelTask := Task.Factory.StartNew(() ->
-        begin
-          Thread.Sleep(TimeSpan.FromSeconds(MaximumWaitTimeInSeconds));
-          source.Cancel;
-        end,
-        token);
-
-      try
-        await Task.WhenAny(cancelTask,pollingTask);
-      except
-        on E:Exception do
-          begin
-            Logger.LogError(E,'Caught exception in WhenAny');
-          end;
-      end;
-
-      if((pollingTask.IsCompleted) and (not pollingTask.IsCanceled) and (not pollingTask.IsFaulted))then
+      var key := id.ToString;
+      using source := new CancellationTokenSource do
       begin
-        Logger.LogInformation('Returning value');
-        exit pollingTask.Result;
-      end;
-      Logger.LogInformation('Returning default');
-      exit default(T);
+        source.CancelAfter(TimeSpan.FromSeconds(MaximumWaitTimeInSeconds));
+        var token := source.Token;
+        try
+          loop begin
+            token.ThrowIfCancellationRequested;
+            var cacheResult := await Cache.GetAsync<T>(key).WaitAsync(token);
+            if cacheResult.Item1 then
+              exit cacheResult.Item2;
 
+            await Task.Delay(50, token);
+          end;
+        except
+          on e:OperationCanceledException do
+          begin
+            if not token.IsCancellationRequested then
+              raise;
+            raise new TimeoutException($'Timed out waiting for response {id}', e);
+          end;
+        end;
+      end;
     end;
 
 

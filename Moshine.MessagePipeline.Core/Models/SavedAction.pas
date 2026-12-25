@@ -22,6 +22,11 @@ type
     property Id:Guid;
     [DataMember]
     property Parameters:List<Object>;
+
+    public constructor;
+    begin
+      Id := Guid.NewGuid;
+    end;
   end;
 
 end.

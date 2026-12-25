@@ -1,4 +1,4 @@
-namespace Moshine.MessagePipeline;
+﻿namespace Moshine.MessagePipeline;
 
 uses
   Moshine.MessagePipeline.Core,
@@ -55,9 +55,11 @@ type
       for i: Integer := 0 to parameters.Length - 1 do
       begin
         var parameterType := parameters[i].ParameterType;
-        if parameterType.IsByRef then
+        if parameterType.IsByRef
+        then
           raise new NotSupportedException('Pipeline calls cannot use ref or out parameters');
-        if parameterType = typeOf(CancellationToken) then
+        if parameterType = typeOf(CancellationToken)
+        then
           token := CancellationToken(args[i]);
         arguments[i] := Expression.Constant(args[i], parameterType);
       end;

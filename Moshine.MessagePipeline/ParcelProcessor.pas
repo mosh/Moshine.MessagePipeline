@@ -23,22 +23,10 @@ type
     _initializationLock:SemaphoreSlim := new SemaphoreSlim(1, 1);
     _initialized:Boolean := false;
 
-    method LoadAsync(someAction:SavedAction; cancellationToken:CancellationToken := default):Task;
+    method LoadAsync(someAction:SavedAction; cancellationToken:CancellationToken := default):Task<Object>;
     begin
       Logger.LogInformation('Invoking action');
-
-      var returnValue := await _actionInvokerHelpers.InvokeActionAsync(someAction, cancellationToken);
-
-      if(assigned(returnValue))then
-      begin
-        Logger.LogInformation('Setting value from invoked action');
-        await _cache.AddAsync(someAction.Id.ToString,returnValue);
-      end
-      else
-      begin
-        Logger.LogInformation('No value returned from invoked action');
-      end;
-
+      exit await _actionInvokerHelpers.InvokeActionAsync(someAction, cancellationToken);
     end;
 
 
@@ -99,20 +87,28 @@ type
           except
             on SE: System.Runtime.Serialization.SerializationException do
             begin
-              var message := 'Failed to deserilize action';
+              var message := 'Failed to deserialize action';
               Logger.LogError(SE,$'{message} with body {body}');
               raise;
             end;
           end;
 
+          var returnValue: nullable Object;
 
+          /// Transaction commit
           using scope := _scopeProvider.Provide do
           begin
             Logger.LogInformation('LoadAction');
-            await LoadAsync(savedAction);
+            returnValue := await LoadAsync(savedAction);
             Logger.LogInformation('Loaded Action');
             await scope.CompleteAsync(parcel.Message.Id);
           end;
+
+          if assigned(returnValue) then
+          begin
+            await _cache.AddAsync(savedAction.Id.ToString,returnValue);
+          end;
+
         end;
 
         parcel.State := MessageStateEnum.Processed;
