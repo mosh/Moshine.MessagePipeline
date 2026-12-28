@@ -41,6 +41,12 @@
       <ProjectFile>..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements</ProjectFile>
       <Private>True</Private>
     </ProjectReference>
+    <ProjectReference Include="..\Moshine.MessagePipeline.Outbox\Moshine.MessagePipeline.Outbox.elements">
+      <HintPath>..\Moshine.MessagePipeline.Outbox\bin\Debug\Moshine.MessagePipeline.Outbox.dll</HintPath>
+      <Project>{EC5C283A-543F-48C1-97EC-2DFF52B8AE4E}</Project>
+      <ProjectFile>..\Moshine.MessagePipeline.Outbox\Moshine.MessagePipeline.Outbox.elements</ProjectFile>
+      <Private>True</Private>
+    </ProjectReference>
     <NuGetReference Include="Amazon.Lambda.Core:[2.8.0]">
       <Private>True</Private>
     </NuGetReference>
@@ -59,9 +65,9 @@
       <ProjectFile>..\Moshine.MessagePipeline.Transports.BodyTransport\Moshine.MessagePipeline.Transports.BodyTransport.elements</ProjectFile>
       <Private>True</Private>
     </ProjectReference>
-    <NuGetReference Include="Microsoft.Extensions.DependencyInjection:[11.0.0]" />
-    <NuGetReference Include="Microsoft.Extensions.Logging:[11.0.0]" />
-    <NuGetReference Include="Microsoft.Extensions.Logging.Console:[11.0.0]" />
+    <NuGetReference Include="Microsoft.Extensions.DependencyInjection:[11.0.1]" />
+    <NuGetReference Include="Microsoft.Extensions.Logging:[11.0.1]" />
+    <NuGetReference Include="Microsoft.Extensions.Logging.Console:[11.0.1]" />
     <ProjectReference Include="..\Moshine.MessagePipeline.Data.Postgres\Moshine.MessagePipeline.Data.Postgres.elements">
       <HintPath>..\Moshine.MessagePipeline.Data.Postgres\Bin\Release\Moshine.MessagePipeline.Data.Postgres.dll</HintPath>
       <Project>{866A252E-59B7-499B-A490-907E88B3556C}</Project>
@@ -71,7 +77,10 @@
     <NuGetReference Include="AWS.Lambda.Powertools.Logging:[1.0.0]">
       <Private>True</Private>
     </NuGetReference>
-    <NuGetReference Include="Moshine.Foundation.AWS:[5.0.11]">
+    <NuGetReference Include="Moshine.Foundation.AWS:[5.0.12]">
+      <Private>True</Private>
+    </NuGetReference>
+    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.12]">
       <Private>True</Private>
     </NuGetReference>
   </ItemGroup>

@@ -40,6 +40,7 @@ type
     end;
 
   protected
+
     method Invoke(targetMethod: MethodInfo; args: array of Object): Object; override;
     begin
       var returnType := targetMethod.ReturnType;

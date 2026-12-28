@@ -14,7 +14,7 @@ type
   private
     property Logger: ILogger;
 
-    _factory:IServiceFactory;
+    _serviceProvider: IServiceProvider;
     _typeFinder:ITypeFinder;
 
     method FindType(typeName:String):&Type;
@@ -25,9 +25,9 @@ type
 
   public
 
-    constructor(factory:IServiceFactory; typeFinder:ITypeFinder; loggerImpl:ILogger);
+    constructor(serviceProvider:IServiceProvider; typeFinder:ITypeFinder; loggerImpl:ILogger);
     begin
-      _factory := factory;
+      _serviceProvider := serviceProvider;
       _typeFinder := typeFinder;
       Logger := loggerImpl;
     end;
@@ -54,7 +54,7 @@ type
 
       Logger.LogInformation($'Found type {someAction.&Type}');
 
-      var obj := _factory.Create(someType);
+      var obj := _serviceProvider.GetService(someType);
 
       if(not assigned(obj))then
       begin

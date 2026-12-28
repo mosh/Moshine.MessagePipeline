@@ -52,7 +52,7 @@
     <CreateNuGetPackage>True</CreateNuGetPackage>
   </PropertyGroup>
   <ItemGroup>
-    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:8.0.0" />
+    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:[11.0.1]" />
     <Compile Include="IBus.pas" />
     <Compile Include="Properties\AssemblyInfo.pas" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -64,13 +64,9 @@
     </None>
     <Compile Include="Properties\Settings.Designer.pas" />
     <Compile Include="IMessage.pas" />
-    <None Include="Moshine.MessagePipeline.Core.Nuspec" />
     <Compile Include="IPipeline.pas" />
     <Compile Include="IResponse.pas" />
-    <Compile Include="IServiceFactory.pas" />
     <Compile Include="IPipelineClient.pas" />
-    <Compile Include="IScope.pas" />
-    <Compile Include="IScopeProvider.pas" />
     <Compile Include="ITypeFinder.pas" />
     <Compile Include="IActionInvokerHelpers.pas" />
     <Compile Include="Models\SavedAction.pas" />
@@ -83,6 +79,7 @@
     <Compile Include="IParcelReceiver.pas" />
     <Compile Include="NullCache.pas" />
     <Compile Include="Properties\ProductVersion.pas" />
+    <Compile Include="IDatabaseSession.pas" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.Echoes.targets" />
 </Project>

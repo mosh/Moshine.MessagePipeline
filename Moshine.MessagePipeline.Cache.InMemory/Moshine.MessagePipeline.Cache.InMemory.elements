@@ -27,7 +27,7 @@
     <CreateNuGetPackage>True</CreateNuGetPackage>
   </PropertyGroup>
   <ItemGroup>
-    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:8.0.0" />
+    <NuGetReference Include="Microsoft.Extensions.Caching.Abstractions:[11.0.1]" />
     <Compile Include="Properties\AssemblyInfo.pas" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -39,9 +39,7 @@
     <Compile Include="Properties\Settings.Designer.pas" />
     <Compile Include="InMemoryCache.pas" />
     <Compile Include="..\Moshine.MessagePipeline.Core\Properties\ProductVersion.pas" />
-  </ItemGroup>
-  <ItemGroup>
-    <NuGetReference Include="Microsoft.Extensions.Caching.Memory:[8.0.0]" />
+    <NuGetReference Include="Microsoft.Extensions.Caching.Memory:[11.0.1]" />
     <ProjectReference Include="..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements">
       <HintPath>..\Moshine.MessagePipeline.Core\bin\Debug\Moshine.MessagePipeline.Core.dll</HintPath>
       <Project>{D6FDDD36-602C-49C1-B399-30852F6F8B98}</Project>

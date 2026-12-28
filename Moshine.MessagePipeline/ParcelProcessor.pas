@@ -4,6 +4,7 @@ uses
   Microsoft.Extensions.Caching.Distributed,
   System.Text.Json,
   Microsoft.Extensions.Logging,
+  Microsoft.Extensions.DependencyInjection,
   Moshine.MessagePipeline.Core,
   Moshine.MessagePipeline.Core.Models,
   System.Threading,
@@ -20,7 +21,8 @@ type
     _actionSerializer:PipelineSerializer<SavedAction>;
     _cache:IDistributedCache;
     _actionInvokerHelpers:IActionInvokerHelpers;
-    _scopeProvider:IScopeProvider;
+
+    _serviceScopeFactory:IServiceScopeFactory;
     _manager:IManager;
     _initializationLock:SemaphoreSlim := new SemaphoreSlim(1, 1);
     _initialized:Boolean := false;
@@ -36,13 +38,13 @@ type
 
     property ResponseLifetime:TimeSpan := TimeSpan.FromSeconds(30);
 
-    constructor(actionSerializer:PipelineSerializer<SavedAction>;actionInvokerHelpers:IActionInvokerHelpers;
-      cache:IDistributedCache; scopeProvider:IScopeProvider; manager:IManager; loggerImpl:ILogger);
+    constructor(scopeFactoryImpl: IServiceScopeFactory; actionSerializer:PipelineSerializer<SavedAction>;actionInvokerHelpers:IActionInvokerHelpers;
+      cache:IDistributedCache; manager:IManager; loggerImpl:ILogger);
     begin
+      _serviceScopeFactory := scopeFactoryImpl;
       _actionSerializer := actionSerializer;
       _actionInvokerHelpers := actionInvokerHelpers;
       _cache := cache;
-      _scopeProvider := scopeProvider;
       Logger := loggerImpl;
       _manager := manager;
     end;
@@ -99,13 +101,32 @@ type
 
           var returnValue: nullable Object;
 
-          /// Transaction commit
-          using scope := _scopeProvider.Provide do
-          begin
-            Logger.LogInformation('LoadAction');
-            returnValue := await LoadAsync(savedAction);
-            Logger.LogInformation('Loaded Action');
-            await scope.CompleteAsync(parcel.Message.Id);
+
+          var lScope := _serviceScopeFactory.CreateAsyncScope();
+
+          try
+
+            var lSession := lScope.ServiceProvider.GetRequiredService<IDatabaseSession>();
+
+            await lSession.BeginAsync();
+
+            try
+              // Resolve and execute the message handler
+              // using lScope.ServiceProvider.
+
+              Logger.LogInformation('LoadAction');
+              returnValue := await LoadAsync(savedAction);
+              Logger.LogInformation('Loaded Action');
+
+
+              await lSession.CommitAsync();
+            except
+              await lSession.RollbackAsync();
+              raise;
+            end;
+
+          finally
+            await lScope.DisposeAsync();
           end;
 
           if assigned(returnValue) then

@@ -13,7 +13,6 @@ uses
   Moshine.MessagePipeline.Transports.BodyTransport,
   Moshine.MessagePipeline.Core,
   Moshine.MessagePipeline.Core.Models,
-  Moshine.MessagePipeline.Scope,
   System.Reflection,
   System.Threading;
 
