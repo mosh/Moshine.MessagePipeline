@@ -5,11 +5,12 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[2] / 'Moshine.MessagePipeline.Samples'
 FEED = 'http://10.88.111.7:5555/v3/index.json'
 REF = re.compile(r'(<NuGetReference\b[^>]*?\bInclude=")([^":]+):([*]|\[[0-9.]+\])"')
+PROJECT = re.compile(r'<ProjectReference\s+Include="([^"]+)"\s*(?:/>|>.*?</ProjectReference>)', re.S)
 STABLE = re.compile(r'\d+(?:\.\d+){1,3}')
 
 
@@ -23,9 +24,38 @@ def version(value):
     return numbers + (0,) * (4 - len(numbers))
 
 
+def convert_projects(path, text, latest, missing):
+    root = ET.fromstring(text)
+    refs = root.findall('.//{*}ProjectReference')
+    if [node.get('Include') for node in refs] != PROJECT.findall(text):
+        sys.exit(f'Check unsupported project references in {path}')
+    existing = {node.get('Include').split(':')[0].lower()
+                for node in root.findall('.//{*}NuGetReference')}
+
+    def convert(match):
+        name = PureWindowsPath(match[1]).stem
+        key = name.lower()
+        if key not in latest:
+            missing.add(name)
+            return match[0]
+        if key in existing:
+            sys.exit(f'Check duplicate reference to {name} in {path}')
+        existing.add(key)
+        include = f'{name}:[{latest[key]}]'
+        print(f'{path.stem}: {match[1]} -> {include}')
+        private = re.search(r'\s*<Private>[^<]*</Private>\s*', match[0])
+        if private:
+            return f'<NuGetReference Include="{include}">{private[0]}</NuGetReference>'
+        return f'<NuGetReference Include="{include}" />'
+
+    return PROJECT.sub(convert, text)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--convert-projects', action='store_true',
+                        help='Convert matching ProjectReference entries only')
     args = parser.parse_args()
     files = {p: p.read_bytes().decode() for p in sorted(ROOT.rglob('*.elements'))}
     if not files:
@@ -54,6 +84,7 @@ def main():
         if not page['data']:
             sys.exit('Incomplete BaGetter search results')
 
+    missing = set()
     changes = {}
     for path, text in files.items():
         def replace(match):
@@ -63,10 +94,15 @@ def main():
                 return match[0]
             print(f'{path.stem}: {name} {old} -> [{new}]')
             return f'{prefix}{name}:[{new}]"'
-        updated = REF.sub(replace, text)
+        if args.convert_projects:
+            updated = convert_projects(path, text, latest, missing)
+        else:
+            updated = REF.sub(replace, text)
         if updated != text:
             ET.fromstring(updated)
             changes[path] = updated
+    if missing:
+        print('Kept project references without stable BaGetter packages:', ', '.join(sorted(missing)))
     if args.apply:
         for path in changes:
             if path.read_bytes().decode() != files[path]:
