@@ -77,10 +77,10 @@
     <NuGetReference Include="AWS.Lambda.Powertools.Logging:[1.0.0]">
       <Private>True</Private>
     </NuGetReference>
-    <NuGetReference Include="Moshine.Foundation.AWS:[5.0.16]">
+    <NuGetReference Include="Moshine.Foundation.AWS:[5.0.17]">
       <Private>True</Private>
     </NuGetReference>
-    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.16]">
+    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.17]">
       <Private>True</Private>
     </NuGetReference>
   </ItemGroup>

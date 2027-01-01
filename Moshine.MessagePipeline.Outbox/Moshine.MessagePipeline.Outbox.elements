@@ -29,7 +29,7 @@
     <Reference Include="mscorlib" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.16]">
+    <NuGetReference Include="Moshine.Foundation.Contracts:[5.0.17]">
       <Private>True</Private>
     </NuGetReference>
     <ProjectReference Include="..\Moshine.MessagePipeline.Core\Moshine.MessagePipeline.Core.elements">
